@@ -1,5 +1,95 @@
 # Changelog
 
+## [4.0.0](https://github.com/YiChenElina/treehouse/compare/v3.1.8...v4.0.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cmd:** `treehouse return` now exits 3, not 0, when it leaves a dirty worktree in place, and `treehouse get` does the same when its subshell exits leaving one dirty. Callers that read exit 0 as "the slot was released" were reading the bug this fixes; scripts under `set -e`, or using `treehouse return "$p" && next-step`, will now stop or branch differently at a dirty abort. Pass --force to clean and return, or treat exit 3 as "not returned".
+* **cmd:** the `treehouse destroy --force` flag is removed. Replace it with the specific --include-unlanded / --include-in-use / --include-leased flag(s) for the risk you intend to override, plus --yes, and pass an explicit pool path to --all.
+
+### Features
+
+* add --root flag and TREEHOUSE_ROOT env for the worktree root ([#93](https://github.com/YiChenElina/treehouse/issues/93)) ([30ab9c8](https://github.com/YiChenElina/treehouse/commit/30ab9c83107fe0f669c964df4d40e92974237c5c))
+* add Nix package manager install support ([#113](https://github.com/YiChenElina/treehouse/issues/113)) ([9e19b7e](https://github.com/YiChenElina/treehouse/commit/9e19b7e4acd1473bf3d28c2914c063f9fdb168d8))
+* add no-fetch worktree acquisition ([0430812](https://github.com/YiChenElina/treehouse/commit/0430812fcb52318d17469fd85dddc3248dcab8e6))
+* add opt-in branch creation to treehouse get ([#150](https://github.com/YiChenElina/treehouse/issues/150)) ([fb989ba](https://github.com/YiChenElina/treehouse/commit/fb989bac0c669ed7e7aa554f6e6601a27fc3524f))
+* add per-acquisition file seeding manifests ([#131](https://github.com/YiChenElina/treehouse/issues/131)) ([c29d781](https://github.com/YiChenElina/treehouse/commit/c29d78169e0254ce9ca21135f4ec07af4f84e175))
+* **cmd:** add global prune mode ([#26](https://github.com/YiChenElina/treehouse/issues/26)) ([7db3b66](https://github.com/YiChenElina/treehouse/commit/7db3b6667a91e908e66ccc43612adc2110e9e94b))
+* **cmd:** make destroy safe by default ([#37](https://github.com/YiChenElina/treehouse/issues/37)) ([f41d861](https://github.com/YiChenElina/treehouse/commit/f41d861cec9f9dc4c9339db8f7d7004388b753b4))
+* **cmd:** report checked-out branches in status ([#134](https://github.com/YiChenElina/treehouse/issues/134)) ([3f85d61](https://github.com/YiChenElina/treehouse/commit/3f85d61e26444a176f216121ee1048439bf589d8))
+* **cmd:** return a worktree by name and add return --all ([#143](https://github.com/YiChenElina/treehouse/issues/143)) ([1aaf679](https://github.com/YiChenElina/treehouse/commit/1aaf6795c578d036cfe2e322ac5b0ab6d8ac9bd4))
+* **config:** add configurable root for pool directory ([#12](https://github.com/YiChenElina/treehouse/issues/12)) ([f36cf2b](https://github.com/YiChenElina/treehouse/commit/f36cf2b2fb0f0ed5264de567b840b88d2dd7bd9a))
+* **fileclone:** add opt-in APFS sharing for fresh Git worktrees ([#153](https://github.com/YiChenElina/treehouse/issues/153)) ([117a24a](https://github.com/YiChenElina/treehouse/commit/117a24aff569e0ab531e219c6d78ff6cb76bc934))
+* initial project setup ([c8fd4e2](https://github.com/YiChenElina/treehouse/commit/c8fd4e26c329eb5736c1e1d3a273ad5216da5185))
+* **nix:** add flake.nix and flake.lock ([#15](https://github.com/YiChenElina/treehouse/issues/15)) ([f5928d6](https://github.com/YiChenElina/treehouse/commit/f5928d6b87d1bb07522f3e87a68ab36d6604b7bf))
+* **pool:** add durable worktree leases ([#35](https://github.com/YiChenElina/treehouse/issues/35)) ([8126ad3](https://github.com/YiChenElina/treehouse/commit/8126ad367bd335c0743ec9125d696b1724c4a392))
+* **pool:** add lease command to durably lease an existing worktree ([#128](https://github.com/YiChenElina/treehouse/issues/128)) ([d958949](https://github.com/YiChenElina/treehouse/commit/d95894946dbaa6040fb459f78fbe0fdd5070b9c3))
+* **pool:** add return --if-clean ([#217](https://github.com/YiChenElina/treehouse/issues/217)) ([a90d8c5](https://github.com/YiChenElina/treehouse/commit/a90d8c5f073b4298e5a94c33e1ba942857d82d29))
+* **pool:** add stable lease identities ([#68](https://github.com/YiChenElina/treehouse/issues/68)) ([63a630b](https://github.com/YiChenElina/treehouse/commit/63a630b3ec162291ea4c98584f1ae2b00e2066cb))
+* **pool:** add user lifecycle hooks ([#22](https://github.com/YiChenElina/treehouse/issues/22)) ([39a2b76](https://github.com/YiChenElina/treehouse/commit/39a2b7605464f0a2796ff22a37d5a9a0fb0266e9))
+* **pool:** automatically free safe recovered slots ([#159](https://github.com/YiChenElina/treehouse/issues/159)) ([0656fe4](https://github.com/YiChenElina/treehouse/commit/0656fe4980905b01daa5176a53c57f7f345d559a))
+* **pool:** classify orphaned worktrees during prune ([#28](https://github.com/YiChenElina/treehouse/issues/28)) ([ff7cf8b](https://github.com/YiChenElina/treehouse/commit/ff7cf8ba77913f24e78fbecc0c399c73ff2abaf6))
+* **pool:** make where a new pool worktree is placed configurable ([#140](https://github.com/YiChenElina/treehouse/issues/140)) ([48c3134](https://github.com/YiChenElina/treehouse/commit/48c31341f5e3fc373348187d342b23264a3a339f))
+* **pool:** opt-in unique worktree directory names for get ([#126](https://github.com/YiChenElina/treehouse/issues/126)) ([d2b2d58](https://github.com/YiChenElina/treehouse/commit/d2b2d5888b0851e6ad8ec06585f1fd2a87c2420f))
+* **pool:** seed ignored files from .worktreeinclude ([#129](https://github.com/YiChenElina/treehouse/issues/129)) ([221c17a](https://github.com/YiChenElina/treehouse/commit/221c17ad721d9eb0ca7b7aa30ad90e7231693235))
+* **pool:** support configurable base branch for get ([#119](https://github.com/YiChenElina/treehouse/issues/119)) ([ae39cf8](https://github.com/YiChenElina/treehouse/commit/ae39cf88e7f39f6f886ba6938944ad0d68caf32f))
+* **prune:** add safe stale worktree pruning ([#24](https://github.com/YiChenElina/treehouse/issues/24)) ([ff88a8c](https://github.com/YiChenElina/treehouse/commit/ff88a8c9f5872b23bcf57fd3530df8fe6264db2c))
+* **status:** show current worktree status ([df2c20b](https://github.com/YiChenElina/treehouse/commit/df2c20b0d9052104462b229668f9216178ecb66c))
+* use latest default branch for worktree ([59a4b00](https://github.com/YiChenElina/treehouse/commit/59a4b00e68dd0f935bbb388589511e32324092d9))
+* **vcs:** add opt-in Jujutsu (jj) workspace backend behind a VCS seam ([#100](https://github.com/YiChenElina/treehouse/issues/100)) ([8cc0af6](https://github.com/YiChenElina/treehouse/commit/8cc0af6335d6f0da5011812b67596e52e3e11c59))
+* **vcs:** slot-flavor dispatch, flavor-aware acquire, and markerless fail-closed hardening ([#110](https://github.com/YiChenElina/treehouse/issues/110)) ([397e05f](https://github.com/YiChenElina/treehouse/commit/397e05f3561609f5d1e90c26c1f9471b8f5d4dff))
+
+
+### Bug Fixes
+
+* add /v3 major version suffix to module path ([#167](https://github.com/YiChenElina/treehouse/issues/167)) ([0c7de1e](https://github.com/YiChenElina/treehouse/commit/0c7de1e65b730a3fe534cd76cb8ff06a9495075e))
+* app update permission error ([498d59b](https://github.com/YiChenElina/treehouse/commit/498d59b8ad9762b87b6aab69da12184f0e447bc4))
+* CI failures ([9b4f3d1](https://github.com/YiChenElina/treehouse/commit/9b4f3d13bc6a024be5534ab9a1a405aaf18029d2))
+* **ci:** make update-vendor-hash fork-aware for checkout and push ([#105](https://github.com/YiChenElina/treehouse/issues/105)) ([ccbde47](https://github.com/YiChenElina/treehouse/commit/ccbde47f10a5569e17ce476df14ea1c50656e27c))
+* **ci:** suppress pull_request runs on release-please PRs ([#77](https://github.com/YiChenElina/treehouse/issues/77)) ([23248e7](https://github.com/YiChenElina/treehouse/commit/23248e7bed8845b0bd9191c425ca92deaf962b6b))
+* **cli:** expose version flag and set rootCmd.Version ([5d7830c](https://github.com/YiChenElina/treehouse/commit/5d7830c55d162f574b3dcc91e619eeb262ea2954))
+* **cmd:** detach worktrees before pool reuse ([#19](https://github.com/YiChenElina/treehouse/issues/19)) ([8375981](https://github.com/YiChenElina/treehouse/commit/837598146686d2313ce3d8088c39e604a762bcd0))
+* **cmd:** exit non-zero when a dirty worktree is not returned ([#138](https://github.com/YiChenElina/treehouse/issues/138)) ([beadc45](https://github.com/YiChenElina/treehouse/commit/beadc458a710771cbc8a57a7abf83c11cb6f5b1c))
+* **cmd:** paste-safe dirty non-TTY return --force hints ([#122](https://github.com/YiChenElina/treehouse/issues/122)) ([b16d226](https://github.com/YiChenElina/treehouse/commit/b16d22621f3e7c943f07f51fb1ab236d12cf0f34))
+* **cmd:** resolve main repo root for pool commands run inside a worktree ([#51](https://github.com/YiChenElina/treehouse/issues/51)) ([807a249](https://github.com/YiChenElina/treehouse/commit/807a2495416a8ecc72a5689cbbae9114be924f11))
+* **config:** warn when repository hooks are ignored ([#141](https://github.com/YiChenElina/treehouse/issues/141)) ([c5d33a2](https://github.com/YiChenElina/treehouse/commit/c5d33a282b98ed7a2656050f6ea52855975ae2e4))
+* detect squash-merged worktrees ([#88](https://github.com/YiChenElina/treehouse/issues/88)) ([2743068](https://github.com/YiChenElina/treehouse/commit/274306856cad7619cd677a54fd70d83609c024c7))
+* **get:** skip reclaiming a pool slot that holds unlanded work ([#104](https://github.com/YiChenElina/treehouse/issues/104)) ([53a7d7b](https://github.com/YiChenElina/treehouse/commit/53a7d7bcf8cbc390317e23a846070196bb7232f1))
+* ignore in-project pool via .git/info/exclude ([f24fc4d](https://github.com/YiChenElina/treehouse/commit/f24fc4de5fff369c46388df2a39d43dfa943791d))
+* install under ~/.local/bin when in PATH ([5e3584f](https://github.com/YiChenElina/treehouse/commit/5e3584f30010899819a92cadcb990507ead4dfcd))
+* **installer:** resolve latest release without GitHub API ([#197](https://github.com/YiChenElina/treehouse/issues/197)) ([451cde5](https://github.com/YiChenElina/treehouse/commit/451cde531ee52bca3ecefca20ff20d0f311d2a2a))
+* **nix:** drop x86_64-darwin and update flake.lock ([#182](https://github.com/YiChenElina/treehouse/issues/182)) ([0ce4e68](https://github.com/YiChenElina/treehouse/commit/0ce4e682d17f3ef896804c77536e3afee1500e04))
+* pin nix-build to flake-locked nixpkgs and extract package.nix ([#135](https://github.com/YiChenElina/treehouse/issues/135)) ([81176c8](https://github.com/YiChenElina/treehouse/commit/81176c8bd7df56fca4cdfdfd809d627d766f05ad))
+* **pool:** adopt pre-3.0 state instead of quarantining it as recovered ([#156](https://github.com/YiChenElina/treehouse/issues/156)) ([641ff3b](https://github.com/YiChenElina/treehouse/commit/641ff3bf8798e04e4ec86fa9c1568e83942b8814))
+* **pool:** guard against invalid worktree registrations ([#200](https://github.com/YiChenElina/treehouse/issues/200)) ([49d95b4](https://github.com/YiChenElina/treehouse/commit/49d95b40545a968a85d1f0fda210ccf4a0fab31f))
+* **pool:** let prune and destroy reclaim worktrees from other clones in a shared pool ([#146](https://github.com/YiChenElina/treehouse/issues/146)) ([0a6ad85](https://github.com/YiChenElina/treehouse/commit/0a6ad8542b44b71f9c16d030626da74651c353b1))
+* **pool:** make state persistence atomic and recoverable ([#55](https://github.com/YiChenElina/treehouse/issues/55)) ([2d618be](https://github.com/YiChenElina/treehouse/commit/2d618bee7b7c5e67e2572f1c6c6e3c909e7d5082))
+* **pool:** merge state entries that record one worktree under two paths ([#215](https://github.com/YiChenElina/treehouse/issues/215)) ([8f6db39](https://github.com/YiChenElina/treehouse/commit/8f6db39f7a2fd0bbaae4ce8de07a17abce46fecc))
+* **pool:** preserve worktree identity across symlinked pool paths ([#208](https://github.com/YiChenElina/treehouse/issues/208)) ([d867d30](https://github.com/YiChenElina/treehouse/commit/d867d304bd617b804772abb8298ba08af0fbfd8b))
+* **pool:** prune stale worktree registrations before adding in get ([4d6516a](https://github.com/YiChenElina/treehouse/commit/4d6516a5e93730e951ccbc972313978a50601895)), closes [#31](https://github.com/YiChenElina/treehouse/issues/31)
+* **pool:** reclaim empty leftover slot directories on get ([#186](https://github.com/YiChenElina/treehouse/issues/186)) ([cd82674](https://github.com/YiChenElina/treehouse/commit/cd8267473d0d19655eb2b8bd8a5820501043dd9b))
+* **pool:** report only the processes return would terminate in status ([#139](https://github.com/YiChenElina/treehouse/issues/139)) ([a04c1ae](https://github.com/YiChenElina/treehouse/commit/a04c1ae35b5a656f3f6cf2142dae559e0103bdb2))
+* **pool:** reuse a pooled worktree only for the clone that owns it ([#145](https://github.com/YiChenElina/treehouse/issues/145)) ([c1adb35](https://github.com/YiChenElina/treehouse/commit/c1adb3504f4f8dd49cb4e22b11656cb519245fb7))
+* **pool:** stop get from deregistering live slots it cannot see ([#198](https://github.com/YiChenElina/treehouse/issues/198)) ([0e442c0](https://github.com/YiChenElina/treehouse/commit/0e442c0cd9ad5547422552fa0633d278f64e76af)), closes [#194](https://github.com/YiChenElina/treehouse/issues/194)
+* **process:** safely clean up lingering worktree processes ([#17](https://github.com/YiChenElina/treehouse/issues/17)) ([d578860](https://github.com/YiChenElina/treehouse/commit/d578860dc40ef2e888fcc17f1d1ee1560a7788f1))
+* **process:** wait for SIGKILLed processes to be reaped before return runs git ([#102](https://github.com/YiChenElina/treehouse/issues/102)) ([82dadd4](https://github.com/YiChenElina/treehouse/commit/82dadd468f97406f653d102b089582d8975926dc))
+* recheck app update when cached version is stale ([a160f4a](https://github.com/YiChenElina/treehouse/commit/a160f4ad8c8576bac14a748ff837b56559bdfc1f))
+* **return:** refuse to reset a worktree that still has live writers ([#103](https://github.com/YiChenElina/treehouse/issues/103)) ([339f810](https://github.com/YiChenElina/treehouse/commit/339f81070e32c6df83c4269ece48eefc133d9b9d))
+* **shell:** start supported user shells as interactive login sessions ([#120](https://github.com/YiChenElina/treehouse/issues/120)) ([03e54ac](https://github.com/YiChenElina/treehouse/commit/03e54ac7c6f1fb6f68522bea13d728e3392b1455))
+* shorter version display ([3751f43](https://github.com/YiChenElina/treehouse/commit/3751f433eaa999861467f38389361ef13ac0e6a0))
+* update repository URLs ([9ccfe3d](https://github.com/YiChenElina/treehouse/commit/9ccfe3d0d0df9e564e058fb3925bc9efbda7bfd7))
+* update vendor hash handling in workflow ([b985b41](https://github.com/YiChenElina/treehouse/commit/b985b41637606e9793267e6312c4b658dcc970e7))
+* **update:** refuse self-update and silence the notice in the Nix store ([#180](https://github.com/YiChenElina/treehouse/issues/180)) ([f95c67b](https://github.com/YiChenElina/treehouse/commit/f95c67bb6df6ca2a6a593ddf89ed37bcf2b83784))
+* **updater:** keep update-check cache fresh when install is up to date ([#213](https://github.com/YiChenElina/treehouse/issues/213)) ([a5d927f](https://github.com/YiChenElina/treehouse/commit/a5d927f744afbcfd7eb0160e96373597637502b8))
+* **updater:** replace a running Windows exe without a fixed .old backup ([#121](https://github.com/YiChenElina/treehouse/issues/121)) ([b91092d](https://github.com/YiChenElina/treehouse/commit/b91092d10f900b29c0ca5f92c376eeb68938557a))
+* use remote URL for pool hash for local repos ([176ff26](https://github.com/YiChenElina/treehouse/commit/176ff26b8fee49f04d90357c1c1a771e5bc48d18))
+* **vcs:** check recovered HEAD containment with a single rev-list walk ([#164](https://github.com/YiChenElina/treehouse/issues/164)) ([0411fd1](https://github.com/YiChenElina/treehouse/commit/0411fd1bd6b501b26283eb1534f2fb34fcd89889))
+* **vcs:** move HEAD through a git transaction on reftable repositories ([#175](https://github.com/YiChenElina/treehouse/issues/175)) ([95ce997](https://github.com/YiChenElina/treehouse/commit/95ce9974d5aa1bef603ea279d8af2b6ba68efbf5)), closes [#174](https://github.com/YiChenElina/treehouse/issues/174)
+* **vcs:** pin submodule.recurse=false in git runners ([#177](https://github.com/YiChenElina/treehouse/issues/177)) ([2eceeeb](https://github.com/YiChenElina/treehouse/commit/2eceeebe782d54f856ff7783a2de2c5a1c79d5ed))
+* **vcs:** recover stale HEAD.lock left by interrupted worktree reset ([#178](https://github.com/YiChenElina/treehouse/issues/178)) ([cf8d58c](https://github.com/YiChenElina/treehouse/commit/cf8d58cdbe91698cde8d019a9c6b703b7ad2da52))
+* windows test failure ([80b4285](https://github.com/YiChenElina/treehouse/commit/80b4285032133cc72b7c9c44d7de3cdb06f44a02))
+
 ## [3.1.8](https://github.com/kunchenguid/treehouse/compare/v3.1.7...v3.1.8) (2026-10-30)
 
 
